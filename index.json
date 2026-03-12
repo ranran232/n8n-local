@@ -1,5 +1,5 @@
 {
-  "name": "test",
+  "name": "article generator",
   "nodes": [
     {
       "parameters": {
@@ -8,15 +8,15 @@
       "type": "n8n-nodes-base.trelloTrigger",
       "typeVersion": 1,
       "position": [
-        -416,
-        48
+        -464,
+        64
       ],
-      "id": "72db0625-53e4-4863-b8b7-8ee44103eba0",
+      "id": "cb01a0af-1f22-4c14-92ec-3cd84feb94fe",
       "name": "Trello Trigger",
       "webhookId": "764762e9-36fb-4eda-bcbf-cd3340cff9db",
       "credentials": {
         "trelloApi": {
-          "id": "sgIj23P7VmpC30Wn",
+          "id": "eyqFQIAK1APnpVL3",
           "name": "Trello account"
         }
       }
@@ -32,7 +32,7 @@
         "messages": {
           "values": [
             {
-              "content": "=You are an expert SEO blog writer. \n\nI will provide three keywords: {{$json[\"name\"]}}. \n\nInstructions:\n1. Create an SEO-optimized title using these keywords.\n2. Write a short blog article in Markdown format.\n3. Naturally include the keywords in the article.\n4. Structure the article as follows:\n\n# Title\n(Generated title)\n\n# Article\n\n## Introduction\n\n## Main Sections\n\n## Practical Examples (if applicable)\n\n## Conclusion"
+              "content": "=You are an expert SEO blog writer.\n\nUse these keywords: {{$json[\"name\"]}}.\n\nInstructions:\n1. Create an SEO-optimized title using the keywords.\n2. Write a **short blog article in a single paragraph** (no headings, no sections, no extra text).\n3. Naturally include the keywords.\n4. Output format:\n\n# Title\n(Generated title under 100 characters)\n\n\nArticle body in **three paragraph** only.\n\nDo not include any extra greetings, commentary, or multi-section formatting."
             }
           ]
         },
@@ -42,14 +42,14 @@
       "type": "@n8n/n8n-nodes-langchain.googleGemini",
       "typeVersion": 1.1,
       "position": [
-        256,
-        -16
+        192,
+        0
       ],
-      "id": "de82da9c-a617-4e66-9575-76c2262544f9",
+      "id": "d7b6cdd7-dd70-4c0c-b9ff-3248f0459ba9",
       "name": "Message a model",
       "credentials": {
         "googlePalmApi": {
-          "id": "lx9EBnDzqHk4cyRy",
+          "id": "hyioNiYshkkx0eVY",
           "name": "Google Gemini(PaLM) Api account"
         }
       }
@@ -57,24 +57,165 @@
     {
       "parameters": {
         "operation": "get",
+        "documentURL": "={{ $('card data').item.json.desc }}"
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        272,
+        224
+      ],
+      "id": "1cba590b-5a01-4c9d-bc2f-49e33885838f",
+      "name": "Get a document",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "4dIW03ctMQehnLRp",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Trello Trigger').item.json.action.data.list.id === \"69942eea1abbec9bf8ff8cdf\" }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "id": "007d96b9-f486-4b15-b788-15dfd5b3fc3c"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "eb94270e-1d0c-411e-b4bf-d3f550331484",
+                    "leftValue": "={{ $('Trello Trigger').item.json.action.data.listAfter.id === \"69afb84b69ecf9909424f30e\" }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -64,
+        64
+      ],
+      "id": "250d8255-0efb-420b-b4b9-6f9b8c288df3",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://dev.to/api/articles",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "api-key",
+              "value": "oshoHdR9VifcpaKHLaJfjWbA"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"article\": {\n    \"title\": {{ JSON.stringify($json.content.split('\\n')[0].replace(/^#\\s*/, '')) }},\n    \"body_markdown\": {{ JSON.stringify($json.content) }},\n    \"published\": true,\n    \"tags\": [\"discuss\",\"javascript\"]\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        480,
+        224
+      ],
+      "id": "c4b9f2a0-4c89-4c4e-960c-41a3978ceba3",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "operation": "update",
         "id": {
           "__rl": true,
-          "value": "={{ $json.action.data.card.id }}",
+          "value": "={{ $('card data').item.json.id }}",
           "mode": "id"
         },
-        "additionalFields": {}
+        "updateFields": {
+          "desc": "=ARTICLE URL:  \n{{ $json.url }}",
+          "idList": "69b212a3d185e914978a5dd2"
+        }
       },
       "type": "n8n-nodes-base.trello",
       "typeVersion": 1,
       "position": [
-        48,
-        -16
+        688,
+        224
       ],
-      "id": "9cd2e942-0347-43e0-853d-28aa881e8853",
-      "name": "Get a card",
+      "id": "c794eacd-eb62-4479-bcd1-3b254e5a8599",
+      "name": "done POSTING",
       "credentials": {
         "trelloApi": {
-          "id": "sgIj23P7VmpC30Wn",
+          "id": "eyqFQIAK1APnpVL3",
+          "name": "Trello account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "id": {
+          "__rl": true,
+          "value": "={{ $('card data').item.json.id }}",
+          "mode": "id"
+        },
+        "updateFields": {
+          "desc": "https://docs.google.com/document/d/17es7KF4T_zapgkTm6yY4N186mKyFUfd86hn2hwZYcs4/edit?tab=t.0",
+          "idList": "69943e19e763057a7eaf99f9"
+        }
+      },
+      "type": "n8n-nodes-base.trello",
+      "typeVersion": 1,
+      "position": [
+        800,
+        -16
+      ],
+      "id": "8ecff3b4-c233-4b84-bfb9-046e043e53cc",
+      "name": "FOR QA",
+      "credentials": {
+        "trelloApi": {
+          "id": "eyqFQIAK1APnpVL3",
           "name": "Trello account"
         }
       }
@@ -95,108 +236,134 @@
       "type": "n8n-nodes-base.googleDocs",
       "typeVersion": 2,
       "position": [
-        640,
+        576,
         -16
       ],
-      "id": "219a3888-a66d-40d1-b9ea-435314c99c96",
-      "name": "Update a document",
+      "id": "14d3f6cf-43fd-491d-9d59-7b055edb323a",
+      "name": "article",
       "credentials": {
         "googleDocsOAuth2Api": {
-          "id": "df4R2mMu3rq3sbhj",
+          "id": "4dIW03ctMQehnLRp",
           "name": "Google Docs account"
         }
       }
     },
     {
       "parameters": {
-        "operation": "update",
+        "operation": "get",
         "id": {
           "__rl": true,
-          "value": "={{ $('Get a card').item.json.id }}",
+          "value": "={{ $json.action.data.card.id }}",
           "mode": "id"
         },
-        "updateFields": {
-          "idList": "69943e19e763057a7eaf99f9"
-        }
+        "additionalFields": {}
       },
       "type": "n8n-nodes-base.trello",
       "typeVersion": 1,
       "position": [
-        848,
-        -16
+        -256,
+        64
       ],
-      "id": "9eb42736-68aa-4bb9-8e25-3d17c3fe2caa",
-      "name": "Update a card",
+      "id": "9c8f0a13-717b-49e4-8b0b-f0c7c54bb39c",
+      "name": "card data",
       "credentials": {
         "trelloApi": {
-          "id": "sgIj23P7VmpC30Wn",
+          "id": "eyqFQIAK1APnpVL3",
           "name": "Trello account"
         }
       }
     },
     {
       "parameters": {
-        "rules": {
-          "values": [
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1fqGI3e1b10oxlDv6zAwIq9VUFCTx3yAvODJVRkwTgmQ/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fqGI3e1b10oxlDv6zAwIq9VUFCTx3yAvODJVRkwTgmQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "title": "={{ $('Get a document').item.json.content.split('\\n')[0].replace(/^#\\s*/, '') }}",
+            "time start": "={{ $('card data').item.json.dateLastActivity }}",
+            "time end": "={{ $json.dateLastActivity }}",
+            "trello card": "={{ $('card data').item.json.url }}",
+            "article url": "={{ $json.desc.match(/https?:\\/\\/\\S+/)[0] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
             {
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "strict",
-                  "version": 3
-                },
-                "conditions": [
-                  {
-                    "leftValue": "={{ $json.action.data.list.id === \"69942eea1abbec9bf8ff8cdf\"}}",
-                    "rightValue": "",
-                    "operator": {
-                      "type": "boolean",
-                      "operation": "true",
-                      "singleValue": true
-                    },
-                    "id": "032e56f7-eda2-4d26-9427-d26e173f704f"
-                  }
-                ],
-                "combinator": "and"
-              }
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
             },
             {
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "strict",
-                  "version": 3
-                },
-                "conditions": [
-                  {
-                    "id": "cb39e330-45ae-4b3b-aa57-06b4538f9e4b",
-                    "leftValue": "={{ $json.action.data.listAfter.id === \"69afb84b69ecf9909424f30e\" && $json.action.display.translationKey === \"action_move_card_from_list_to_list\" }}",
-                    "rightValue": "",
-                    "operator": {
-                      "type": "boolean",
-                      "operation": "true",
-                      "singleValue": true
-                    }
-                  }
-                ],
-                "combinator": "and"
-              }
+              "id": "time start",
+              "displayName": "time start",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "time end",
+              "displayName": "time end",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "trello card",
+              "displayName": "trello card",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "article url",
+              "displayName": "article url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
             }
-          ]
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
         },
-        "looseTypeValidation": "={{ false }}",
         "options": {}
       },
-      "type": "n8n-nodes-base.switch",
-      "typeVersion": 3.4,
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
       "position": [
-        -208,
-        48
+        896,
+        224
       ],
-      "id": "02fe63de-2136-4bb4-aa77-bd267912c7ee",
-      "name": "Switch"
+      "id": "4f10c4eb-f152-482e-a952-b14de5d25b5e",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Y8xrrlTsgSpvS1Wy",
+          "name": "Google Sheets account"
+        }
+      }
     }
   ],
   "pinData": {},
@@ -205,18 +372,7 @@
       "main": [
         [
           {
-            "node": "Switch",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Get a card": {
-      "main": [
-        [
-          {
-            "node": "Message a model",
+            "node": "card data",
             "type": "main",
             "index": 0
           }
@@ -227,18 +383,18 @@
       "main": [
         [
           {
-            "node": "Update a document",
+            "node": "article",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Update a document": {
+    "Get a document": {
       "main": [
         [
           {
-            "node": "Update a card",
+            "node": "HTTP Request",
             "type": "main",
             "index": 0
           }
@@ -249,12 +405,62 @@
       "main": [
         [
           {
-            "node": "Get a card",
+            "node": "Message a model",
             "type": "main",
             "index": 0
           }
         ],
-        []
+        [
+          {
+            "node": "Get a document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "done POSTING",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "article": {
+      "main": [
+        [
+          {
+            "node": "FOR QA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "card data": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "done POSTING": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },
@@ -264,11 +470,11 @@
     "binaryMode": "separate",
     "availableInMCP": false
   },
-  "versionId": "0f98576d-2e48-4c48-9cb1-8cdfa5c85d5d",
+  "versionId": "8e76b67f-b47d-424c-8260-092fa7438908",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "97cdaab89af73ebd5970b4d23e9d1859d7eb3b935c78db3eb6127ddba5b4902d"
   },
-  "id": "4tNQHT9nurC9gUwy",
+  "id": "QHYQoVvSo22AoAwb",
   "tags": []
 }
