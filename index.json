@@ -172,7 +172,7 @@
                 "conditions": [
                   {
                     "id": "cb39e330-45ae-4b3b-aa57-06b4538f9e4b",
-                    "leftValue": "={{ $json.action.data.list.id === \"69afb84b69ecf9909424f30e\"}}",
+                    "leftValue": "={{ $json.action.data.listAfter.id === \"69afb84b69ecf9909424f30e\" && $json.action.display.translationKey === \"action_move_card_from_list_to_list\" }}",
                     "rightValue": "",
                     "operator": {
                       "type": "boolean",
@@ -186,6 +186,7 @@
             }
           ]
         },
+        "looseTypeValidation": "={{ false }}",
         "options": {}
       },
       "type": "n8n-nodes-base.switch",
@@ -263,7 +264,7 @@
     "binaryMode": "separate",
     "availableInMCP": false
   },
-  "versionId": "941e85cd-7aa6-4502-971a-51ef8dbc5abf",
+  "versionId": "0f98576d-2e48-4c48-9cb1-8cdfa5c85d5d",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "97cdaab89af73ebd5970b4d23e9d1859d7eb3b935c78db3eb6127ddba5b4902d"
