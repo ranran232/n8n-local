@@ -1,0 +1,273 @@
+{
+  "name": "test",
+  "nodes": [
+    {
+      "parameters": {
+        "id": "69942eea1abbec9bf8ff8cb2"
+      },
+      "type": "n8n-nodes-base.trelloTrigger",
+      "typeVersion": 1,
+      "position": [
+        -416,
+        48
+      ],
+      "id": "72db0625-53e4-4863-b8b7-8ee44103eba0",
+      "name": "Trello Trigger",
+      "webhookId": "764762e9-36fb-4eda-bcbf-cd3340cff9db",
+      "credentials": {
+        "trelloApi": {
+          "id": "sgIj23P7VmpC30Wn",
+          "name": "Trello account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash-lite"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are an expert SEO blog writer. \n\nI will provide three keywords: {{$json[\"name\"]}}. \n\nInstructions:\n1. Create an SEO-optimized title using these keywords.\n2. Write a short blog article in Markdown format.\n3. Naturally include the keywords in the article.\n4. Structure the article as follows:\n\n# Title\n(Generated title)\n\n# Article\n\n## Introduction\n\n## Main Sections\n\n## Practical Examples (if applicable)\n\n## Conclusion"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        256,
+        -16
+      ],
+      "id": "de82da9c-a617-4e66-9575-76c2262544f9",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "lx9EBnDzqHk4cyRy",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "id": {
+          "__rl": true,
+          "value": "={{ $json.action.data.card.id }}",
+          "mode": "id"
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.trello",
+      "typeVersion": 1,
+      "position": [
+        48,
+        -16
+      ],
+      "id": "9cd2e942-0347-43e0-853d-28aa881e8853",
+      "name": "Get a card",
+      "credentials": {
+        "trelloApi": {
+          "id": "sgIj23P7VmpC30Wn",
+          "name": "Trello account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "https://docs.google.com/document/d/17es7KF4T_zapgkTm6yY4N186mKyFUfd86hn2hwZYcs4/edit?tab=t.0",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "={{ $json.content.parts[0].text }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        640,
+        -16
+      ],
+      "id": "219a3888-a66d-40d1-b9ea-435314c99c96",
+      "name": "Update a document",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "df4R2mMu3rq3sbhj",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "id": {
+          "__rl": true,
+          "value": "={{ $('Get a card').item.json.id }}",
+          "mode": "id"
+        },
+        "updateFields": {
+          "idList": "69943e19e763057a7eaf99f9"
+        }
+      },
+      "type": "n8n-nodes-base.trello",
+      "typeVersion": 1,
+      "position": [
+        848,
+        -16
+      ],
+      "id": "9eb42736-68aa-4bb9-8e25-3d17c3fe2caa",
+      "name": "Update a card",
+      "credentials": {
+        "trelloApi": {
+          "id": "sgIj23P7VmpC30Wn",
+          "name": "Trello account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action.data.list.id === \"69942eea1abbec9bf8ff8cdf\"}}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "id": "032e56f7-eda2-4d26-9427-d26e173f704f"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "cb39e330-45ae-4b3b-aa57-06b4538f9e4b",
+                    "leftValue": "={{ $json.action.data.list.id === \"69afb84b69ecf9909424f30e\"}}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -208,
+        48
+      ],
+      "id": "02fe63de-2136-4bb4-aa77-bd267912c7ee",
+      "name": "Switch"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Trello Trigger": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a card": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Update a document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a document": {
+      "main": [
+        [
+          {
+            "node": "Update a card",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Get a card",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "941e85cd-7aa6-4502-971a-51ef8dbc5abf",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "97cdaab89af73ebd5970b4d23e9d1859d7eb3b935c78db3eb6127ddba5b4902d"
+  },
+  "id": "4tNQHT9nurC9gUwy",
+  "tags": []
+}
